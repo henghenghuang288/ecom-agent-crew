@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>跨境电商运营 · 多 Agent 助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --canvas:#f7f5f0; --surface:#ffffff; --ink:#1d2b2a; --ink-soft:#5c6b69;
+    --line:#e4e0d6; --teal:#0f766e; --teal-deep:#0b5a54; --coral:#ee6c4d;
+    --coral-soft:#fdeee9; --teal-soft:#e6f1ef;
+    --display:'Sora',sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'IBM Plex Mono',monospace;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--body);line-height:1.5;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap;gap:12px;}
+  .brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-0.01em;}
+  .brand .dot{width:11px;height:11px;border-radius:3px;background:var(--coral);transform:rotate(45deg);}
+  .mode{font-family:var(--mono);font-size:12px;padding:5px 11px;border-radius:20px;background:var(--line);color:var(--ink-soft);}
+  .mode.live{background:var(--teal-soft);color:var(--teal-deep);}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 28px 64px;}
+  .lede{font-family:var(--display);font-weight:600;font-size:25px;line-height:1.3;letter-spacing:-0.02em;margin:0 0 8px;}
+  .lede em{font-style:normal;color:var(--teal);}
+  .sub{color:var(--ink-soft);font-size:14.5px;max-width:620px;margin-bottom:28px;}
+  .form{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:28px;}
+  .field{margin-bottom:14px;}
+  .field:last-of-type{margin-bottom:18px;}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em;}
+  .field input, .field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 13px;font-family:var(--body);font-size:14.5px;color:var(--ink);background:var(--canvas);resize:vertical;}
+  .field input:focus, .field textarea:focus{outline:none;border-color:var(--teal);background:var(--surface);}
+  .row{display:flex;gap:14px;}
+  .row .field{flex:1;}
+  .run-btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:13px 26px;font-family:var(--display);font-weight:600;font-size:15px;cursor:pointer;transition:background .15s;}
+  .run-btn:hover:not(:disabled){background:var(--teal-deep);}
+  .run-btn:disabled{opacity:.55;cursor:not-allowed;}
+  .pipeline{display:flex;align-items:stretch;gap:0;margin:30px 0 8px;}
+  .stage{flex:1;position:relative;}
+  .stage-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;height:100%;transition:border-color .3s, box-shadow .3s;}
+  .stage.active .stage-card{border-color:var(--coral);box-shadow:0 6px 20px rgba(238,108,77,0.13);}
+  .stage.done .stage-card{border-color:var(--teal);}
+  .stage-num{font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+  .stage-role{font-family:var(--display);font-weight:600;font-size:15px;margin:3px 0 2px;}
+  .stage-desc{font-size:12px;color:var(--ink-soft);}
+  .stage-status{margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--ink-soft);min-height:15px;}
+  .stage.active .stage-status{color:var(--coral);}
+  .stage.done .stage-status{color:var(--teal);}
+  .connector{display:flex;align-items:center;padding:0 6px;color:var(--line);font-size:20px;}
+  .connector.flow{color:var(--coral);}
+  .results{margin-top:26px;display:grid;gap:16px;}
+  .result-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;}
+  .result-head{display:flex;align-items:center;gap:9px;margin-bottom:14px;}
+  .result-head .badge{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:5px;background:var(--teal-soft);color:var(--teal-deep);}
+  .result-head h3{font-family:var(--display);font-weight:600;font-size:16px;margin:0;}
+  .kv{margin-bottom:11px;}
+  .kv .k{font-size:12px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:4px;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{background:var(--canvas);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px;}
+  .chip.coral{background:var(--coral-soft);border-color:#f7d6cc;}
+  ul.clean{margin:0;padding-left:18px;}
+  ul.clean li{margin-bottom:5px;font-size:14px;}
+  .faq{border-left:2px solid var(--teal-soft);padding-left:12px;margin-bottom:12px;}
+  .faq .q{font-weight:600;font-size:14px;margin-bottom:3px;}
+  .faq .a{font-size:13.5px;color:var(--ink-soft);}
+  .meta-bar{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);font-family:var(--mono);font-size:12px;color:var(--ink-soft);}
+  .meta-bar b{color:var(--ink);font-weight:500;}
+  .empty{text-align:center;color:var(--ink-soft);padding:30px 0;font-size:14px;}
+  @media(max-width:680px){
+    .pipeline{flex-direction:column;gap:8px;}
+    .connector{transform:rotate(90deg);padding:2px 0;}
+    .row{flex-direction:column;gap:0;}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="dot"></span> 跨境电商运营 · 多 Agent 助手</div>
+  <div class="mode" id="modePill">检测模式中…</div>
+</div>
+<div class="wrap">
+  <h1 class="lede">给一个产品,三个 <em>AI 角色</em> 接力跑完一条运营链路。</h1>
+  <p class="sub">选品分析 → 营销文案 → 客服预案。每个角色拿上一个角色的产出当输入,像一个小团队协作。这是多 Agent 编排:角色分工,信息在角色之间传递。</p>
+  <div class="form">
+    <div class="field">
+      <label>产品名称</label>
+      <input id="product" placeholder="例如:机甲熊猫盲盒" value="机甲熊猫盲盒" />
+    </div>
+    <div class="field">
+      <label>产品简述</label>
+      <textarea id="description" rows="2" placeholder="一句话描述这个产品">原创 IP 潮玩,机甲风格熊猫,一套 8 款,主打收藏与桌面摆放</textarea>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>目标市场</label>
+        <input id="market" placeholder="例如:美国" value="美国" />
+      </div>
+    </div>
+    <button class="run-btn" id="runBtn">运行 Agent 流水线</button>
+  </div>
+  <div class="pipeline" id="pipeline">
+    <div class="stage" data-stage="analyst">
+      <div class="stage-card">
+        <div class="stage-num">01</div>
+        <div class="stage-role">选品分析</div>
+        <div class="stage-desc">卖点 · 人群 · 定价 · 风险</div>
+        <div class="stage-status" data-status>待运行</div>
+      </div>
+    </div>
+    <div class="connector" data-conn="1">&#8594;</div>
+    <div class="stage" data-stage="copywriter">
+      <div class="stage-card">
+        <div class="stage-num">02</div>
+        <div class="stage-role">营销文案</div>
+        <div class="stage-desc">标题 · 卖点文案 · 标签</div>
+        <div class="stage-status" data-status>待运行</div>
+      </div>
+    </div>
+    <div class="connector" data-conn="2">&#8594;</div>
+    <div class="stage" data-stage="support">
+      <div class="stage-card">
+        <div class="stage-num">03</div>
+        <div class="stage-role">客服预案</div>
+        <div class="stage-desc">FAQ · 转人工规则</div>
+        <div class="stage-status" data-status>待运行</div>
+      </div>
+    </div>
+  </div>
+  <div class="results" id="results">
+    <div class="empty">填好上面的产品信息,点"运行 Agent 流水线",三个角色会依次产出结果。</div>
+  </div>
+</div>
+<script>
+const runBtn = document.getElementById('runBtn');
+const resultsEl = document.getElementById('results');
+const modePill = document.getElementById('modePill');
+fetch('/api/health').then(r => r.json()).then(d => {
+  modePill.textContent = d.live_mode ? '智能模式 · 在线' : '离线模拟模式';
+  modePill.classList.toggle('live', d.live_mode);
+}).catch(() => { modePill.textContent = '后端未连接'; });
+function esc(s){ const d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
+function setStage(name, state, text){
+  const st = document.querySelector('.stage[data-stage="'+name+'"]');
+  st.classList.remove('active','done');
+  if(state) st.classList.add(state);
+  st.querySelector('[data-status]').textContent = text;
+}
+function setConn(n, on){ document.querySelector('.connector[data-conn="'+n+'"]').classList.toggle('flow', on); }
+function resetPipeline(){
+  ['analyst','copywriter','support'].forEach(n => setStage(n,'','待运行'));
+  setConn(1,false); setConn(2,false);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function animatePipeline(){
+  setStage('analyst','active','分析中…'); await sleep(550);
+  setStage('analyst','done','完成'); setConn(1,true); await sleep(250);
+  setStage('copywriter','active','撰写中…'); await sleep(550);
+  setStage('copywriter','done','完成'); setConn(2,true); await sleep(250);
+  setStage('support','active','生成中…'); await sleep(550);
+  setStage('support','done','完成');
+}
+function renderResults(d){
+  const a = d.results.analyst || {}, c = d.results.copywriter || {}, s = d.results.support || {};
+  const analystHtml = '<div class="result-card"><div class="result-head"><span class="badge">01 选品分析</span><h3>市场与人群判断</h3></div>'
+    + (a.selling_points ? '<div class="kv"><div class="k">核心卖点</div><ul class="clean">'+a.selling_points.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')
+    + (a.target_audience ? '<div class="kv"><div class="k">目标人群</div><div>'+esc(a.target_audience)+'</div></div>':'')
+    + (a.price_range_usd ? '<div class="kv"><div class="k">建议定价</div><div class="chips"><span class="chip coral">'+esc(a.price_range_usd)+'</span></div></div>':'')
+    + (a.risks ? '<div class="kv"><div class="k">风险提示</div><ul class="clean">'+a.risks.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')
+    + '</div>';
+  const copyHtml = '<div class="result-card"><div class="result-head"><span class="badge">02 营销文案</span><h3>'+esc(c.title||'文案结果')+'</h3></div>'
+    + (c.bullet_points ? '<div class="kv"><div class="k">卖点文案</div><ul class="clean">'+c.bullet_points.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')
+    + (c.tags ? '<div class="kv"><div class="k">搜索标签</div><div class="chips">'+c.tags.map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'</div></div>':'')
+    + (c.tone_note ? '<div class="kv"><div class="k">风格说明</div><div>'+esc(c.tone_note)+'</div></div>':'')
+    + '</div>';
+  const supportHtml = '<div class="result-card"><div class="result-head"><span class="badge">03 客服预案</span><h3>常见问题与应答</h3></div>'
+    + (s.faqs ? s.faqs.map(f=>'<div class="faq"><div class="q">'+esc(f.question)+'</div><div class="a">'+esc(f.answer)+'</div></div>').join('') : '')
+    + (s.escalation_rules ? '<div class="kv"><div class="k">转人工规则</div><ul class="clean">'+s.escalation_rules.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')
+    + '</div>';
+  const metaHtml = '<div class="meta-bar"><span>模式 <b>'+esc(d.mode)+'</b></span><span>总耗时 <b>'+(d.total_latency_ms!=null?d.total_latency_ms+' ms':'-')+'</b></span><span>Token 消耗 <b>'+(d.total_tokens!=null?d.total_tokens:'—')+'</b></span><span>角色链 <b>'+d.trace.map(t=>t.agent).join(' &#8594; ')+'</b></span></div>';
+  resultsEl.innerHTML = analystHtml + copyHtml + supportHtml + metaHtml;
+}
+runBtn.addEventListener('click', async () => {
+  runBtn.disabled = true; runBtn.textContent = '运行中…';
+  resetPipeline();
+  resultsEl.innerHTML = '<div class="empty">流水线运行中,三个角色正在依次接力…</div>';
+  const payload = {
+    product: document.getElementById('product').value,
+    description: document.getElementById('description').value,
+    market: document.getElementById('market').value,
+  };
+  try {
+    const [res] = await Promise.all([
+      fetch('/api/run', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)}).then(r=>r.json()),
+      animatePipeline(),
+    ]);
+    renderResults(res);
+  } catch(e){
+    resultsEl.innerHTML = '<div class="empty">运行失败,请确认后端服务已启动。</div>';
+  } finally {
+    runBtn.disabled = false; runBtn.textContent = '运行 Agent 流水线';
+  }
+});
+</script>
+</body>
+</html>
