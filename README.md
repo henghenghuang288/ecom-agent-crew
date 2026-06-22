@@ -1,62 +1,60 @@
-# 跨境电商运营 多 Agent 助手
+# E-commerce Operations Multi-Agent
 
-给一个产品,三个 AI 角色接力跑完一条运营链路:**选品分析 → 营销文案 → 客服预案**。每个角色拿上一个角色的产出当输入,像一个小团队协作。
+> 🇨🇳 [中文版见下方](#中文说明)
 
-这是一个面向跨境潮玩/IP 周边电商场景的多 Agent 编排原型,演示如何把"选品—内容—客服"这条人工运营链路自动化。
+A multi-agent orchestration system for cross-border e-commerce operations. Given a product, three AI agents work in sequence — each passing its output as input to the next.
 
-## 在线演示
+**Live flow:** Product info → [Analyst] → [Copywriter] → [Support]
 
-部署后访问首页,填入产品信息(名称、简述、目标市场),点"运行 Agent 流水线",可以看到三个角色依次产出结构化结果,以及它们之间的依赖关系、总耗时、token 消耗。
+## Agent Pipeline
 
-无 API Key 时以**离线模拟模式**运行,用规则模板产出占位结果,整条流水线照样能完整演示——方便在没有 key 的环境下直接看清楚多 Agent 怎么协作。
+```
+Input: product name + description + target market
+        │
+        ▼
+  ┌─────────────┐
+  │   Analyst   │  → selling points, target audience, price range, risks
+  └──────┬──────┘
+         │ (output becomes next agent's input)
+         ▼
+  ┌─────────────────┐
+  │   Copywriter    │  → title, bullet points, search tags, tone notes
+  └────────┬────────┘
+           │
+           ▼
+  ┌───────────────┐
+  │    Support    │  → FAQ pairs, escalation-to-human rules
+  └───────────────┘
+```
 
-## 它解决什么
+## Why Sequential, Not Concurrent?
 
-跨境电商上新一个产品,运营要做一连串重复工作:判断卖点和定价、写适配海外市场的文案、准备客服 FAQ。这套系统把这条链路拆成三个分工明确的 AI 角色,自动跑完并产出可直接用的结构化结果,把运营从重复劳动里解放出来,只在系统拿不准的地方(如批量采购、投诉纠纷)转人工。
+These three agents have real data dependencies — copywriter needs analyst's output, support needs copywriter's output. Sequential execution here is a deliberate design choice, not a technical limitation.
 
-## 多 Agent 编排设计
+Contrast with [resume-screener](../resume-screener): resumes are independent of each other, so that project uses `asyncio.gather` for genuine parallelism.
 
-三个角色是一条**真实的依赖链**,不是各干各的:
+Knowing *when* to use concurrency vs. sequential is the actual engineering judgment.
 
-| 角色 | 输入 | 产出 |
-|------|------|------|
-| 选品分析 analyst | 产品信息 | 卖点、目标人群、定价区间、风险 |
-| 营销文案 copywriter | 产品信息 + 选品分析结果 | 标题、卖点文案、搜索标签、风格说明 |
-| 客服预案 support | 产品信息 + 文案结果 | FAQ 问答对、转人工规则 |
+## Offline Simulation
 
-后一个角色的输入来自前一个角色的输出,所以是顺序执行(由业务依赖决定,不是技术限制)。如果未来加入彼此独立的角色(如"竞品分析""定价 Agent"),才适合用 `asyncio.gather` 并发——代码里对这一点做了注释说明,不为了用并发而伪造并发。
+No API key required for demo. Rule-based templates generate structured placeholder output so the full pipeline flow (data passing between agents) is visible without spending tokens.
 
-## 技术栈
+## Stack
 
-- 后端:Python + FastAPI,全异步(AsyncOpenAI)
-- 模型:厂商中立,支持 DeepSeek / OpenAI / 客户内网自建开源模型(OpenAI 兼容接口),按环境变量自动切换;无 key 时降级为离线模拟
-- 前端:原生 HTML/JS,无框架,流水线可视化
-- 每次运行记录各角色耗时与 token 消耗,作为成本与性能观测的基础
+Python · FastAPI · asyncio · DeepSeek/OpenAI-compatible · Docker
 
-## 与另一个项目 doc-qa-agent 的关系
-
-这两个项目演示两种不同的 Agent 架构,互补:
-
-- **doc-qa-agent**:单 Agent + 工具调用(检索、计算),解决"基于文档的精确问答与防幻觉",带评估体系
-- **ecom-agent-crew(本项目)**:多 Agent 角色协同,解决"把一条运营链路自动化"
-
-## 本地运行
+## Quick Start
 
 ```bash
 pip install -r requirements.txt
-# 可选:配置智能模式(无 key 也能跑离线模拟)
-export DEEPSEEK_API_KEY=sk-xxxx   # platform.deepseek.com 获取,支付宝充值
+export DEEPSEEK_API_KEY=sk-xxxx   # optional
 uvicorn backend.main:app --reload
 ```
 
-访问 http://localhost:8000
+---
 
-## 部署
+## 中文说明
 
-含 `render.yaml`,Render 连接本仓库即可一键部署;含 `Dockerfile`,可 `docker build` 后私有化部署到企业内网。智能模式在部署平台的环境变量里加 `DEEPSEEK_API_KEY` 即可开启。
+跨境电商运营多 Agent 系统。输入一个产品，三个 AI 角色依次接力：选品分析 → 营销文案 → 客服预案。每个角色的产出是下一个角色的输入。
 
-## 已知局限
-
-- 各角色产出依赖模型质量,离线模拟模式只是占位演示,不代表真实生成水平
-- 当前是线性流水线,未做角色间的多轮反馈(如客服发现文案问题回退给文案角色修改),这是下一步可扩展方向
-- 没有持久化,每次运行独立;真实生产需要把产出落库并接入电商平台 API
+核心设计：三个角色存在真实的数据依赖，所以是顺序执行。这和另一个项目（简历筛选）的并发设计形成对照——并发要在任务真正独立时才用。
