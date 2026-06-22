@@ -24,6 +24,24 @@ class RunRequest(BaseModel):
     market: str = "美国"
 
 
+@app.get("/api/info")
+def info():
+    """项目信息接口——面试官打开API第一眼就能看到这是什么。"""
+    return {
+        "name": "跨境电商运营多 Agent 助手",
+        "name_en": "E-commerce Operations Multi-Agent",
+        "version": "1.0.0",
+        "description": "给一个产品，三个AI角色接力：选品分析→营销文案→客服预案",
+        "description_en": "Three AI agents in sequence: product analysis → copywriting → customer support FAQ",
+        "architecture": "multi-agent orchestration, sequential pipeline",
+        "github": "https://github.com/henghenghuang288/ecom-agent-crew",
+        "endpoints": [
+                "/api/health",
+                "/api/run"
+        ]
+}
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok", "live_mode": is_live()}
